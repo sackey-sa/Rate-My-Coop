@@ -1,7 +1,7 @@
 """ Pydantic Models used to define data to and from users"""
 from datetime import datetime
 from pydantic import BaseModel,ConfigDict,Field,field_validator
-from industries import RoleCategory, Seasons
+from app.industries import RoleCategory, Seasons
 
 
 class CompanyOut(BaseModel):

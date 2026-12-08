@@ -1,6 +1,6 @@
 """ Models For Specific Co-op DataBase"""
 from typing import List
-from Industries import RoleCategory
+from app.industries import RoleCategory
 from sqlalchemy import ForeignKey,String, Numeric
 from sqlalchemy import Enum
 from sqlalchemy.orm import DeclarativeBase,Mapped,mapped_column,relationship
