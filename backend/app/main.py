@@ -2,7 +2,7 @@
 from typing import Any
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response
-from app.database import SessionDep, create_db_and_tables, health_check
+from app.database import create_db_and_tables, health_check
 from app.routers import companies,role, reviews
 
 
@@ -24,6 +24,7 @@ app.include_router(role.router)
 app.include_router(reviews.router)
 
 @app.get("/ready")
-def get_health(response:Response) -> None:
+async def get_health(response:Response) -> None:
     """ Health of API"""
     health_check(response=response)
+ 
