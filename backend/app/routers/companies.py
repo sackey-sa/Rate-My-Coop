@@ -25,7 +25,7 @@ def get_roles(session:SessionDep,company_id:int)-> Sequence[Role]:
 
 @router.post("/companies",response_model=CompanyOut)
 def create_company(session:SessionDep,company : CompanyIn) -> Company:
-    """ Should ccreate a company row/object using SQLAlchemy """
+    """ Should create a company row/object using SQLAlchemy """
     stmt = select(Company).where(Company.name == company.name.strip() )
     if session.scalars(stmt).first() is None:
         new_company = Company(name = company.name)

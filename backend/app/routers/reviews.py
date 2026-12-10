@@ -7,7 +7,7 @@ from app.schemas import ReviewOut,ReviewIn
 router = APIRouter()
 
 
-router.post("/reviews",response_model=ReviewOut)
+@router.post("/reviews",response_model=ReviewOut)
 def create_review(session:SessionDep,review:ReviewIn)-> Review:
     """ Should create a new review Row/Object using SQLAlchemy"""
 
