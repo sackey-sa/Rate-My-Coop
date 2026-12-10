@@ -1,8 +1,9 @@
 """ Models For Specific Co-op DataBase"""
+from datetime import datetime,timezone
 from typing import List
 from app.industries import RoleCategory
-from sqlalchemy import ForeignKey,String, Numeric
-from sqlalchemy import Enum
+from sqlalchemy import DateTime, ForeignKey,String, Numeric
+from sqlalchemy import Enum,UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase,Mapped,mapped_column,relationship
 
 class Base(DeclarativeBase):
@@ -21,11 +22,12 @@ class Company(Base):
 class Role(Base):
     """ Role class representing distinct roles and functions"""
     __tablename__ = "roles"
+    __table_args__ =(UniqueConstraint("company_id","title",name="uq_roles_company_title"),)
     role_id:Mapped[int]=mapped_column(primary_key=True)
-    title: Mapped[str]=mapped_column(String(40),unique=True)
+    title: Mapped[str]=mapped_column(String(40))
     reviews:Mapped[List[Review]]=relationship(back_populates="role")
     category:Mapped[RoleCategory]=mapped_column(Enum(RoleCategory))
-    company_id: Mapped[int] = mapped_column(ForeignKey("companies.company_id"),unique=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.company_id"))
     company:Mapped["Company"]=relationship(back_populates="roles")
 
 class Review(Base):
@@ -40,6 +42,9 @@ class Review(Base):
     role: Mapped["Role"]=relationship(back_populates="reviews")
     user_id:Mapped[int]=mapped_column(ForeignKey("users.user_id"))
     user:Mapped["User"]=relationship(back_populates="reviews")
+    created_at : Mapped[datetime] = mapped_column(DateTime,
+                                                  default=lambda:
+                                                      datetime.now(timezone.utc))
 
 
 class User(Base):

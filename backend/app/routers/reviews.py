@@ -1,10 +1,18 @@
 """ File responsible for managing review specific HTTPRequest """
+from typing import Sequence
 from fastapi import APIRouter,HTTPException
-from app.models import Role,User,Review
+from app.models import Role,User,Review,Company
 from app.database import  SessionDep
 from app.schemas import ReviewOut,ReviewIn
+from app.services.reviews import read_reviews_for_role,fetch_all_company_reviews
 
 router = APIRouter()
+
+
+@router.get("/roles/{role_id}/reviews",response_model=list[ReviewOut])
+def get_review(session:SessionDep,role_id:int)-> Sequence[Review]:
+    """ Function to return return all selected reviews for a role"""
+    return read_reviews_for_role(session,role_id)
 
 
 @router.post("/reviews",response_model=ReviewOut)
@@ -27,3 +35,16 @@ def create_review(session:SessionDep,review:ReviewIn)-> Review:
     session.add(new_review)
     session.commit()
     return new_review
+
+@router.get("/companies/{company_id}/reviews",response_model=list[ReviewOut])
+def get_company_reviews(session:SessionDep,
+                        company_id:int,
+                        role_id : int | None = None) -> Sequence[Review]:
+    """ Service function to return all the company based reviews """
+
+    company = session.get(Company,company_id)
+
+    if company is None:
+        raise HTTPException(status_code=404,detail="This company does not exist")
+
+    return fetch_all_company_reviews(session=session,company_id=company_id,role_id=role_id)

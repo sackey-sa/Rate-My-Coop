@@ -26,6 +26,7 @@ class ReviewOut(BaseModel):
     term : str
     review_body : str
     anonymous_flag : bool
+    created_at : datetime
 
 
 class CompanyIn(BaseModel):
