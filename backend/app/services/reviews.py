@@ -1,8 +1,10 @@
 """ File responsible for company based logic.(Allocating,Validating, and Returning Company Data)"""
 from typing import Sequence
-from app.models import Review,Role
+from fastapi import HTTPException
+from app.models import Review,Role,Company
 from app.database import SessionDep
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 
 
@@ -12,7 +14,13 @@ def fetch_all_company_reviews(session:SessionDep,
                               company_id:int,
                               role_id : int | None) -> Sequence[Review]:
     """ Function is responscible for allocating all the reviews that """
-    stmt = (select(Review)
+
+    company = session.get(Company,company_id)
+
+    if company is None:
+        raise HTTPException(status_code=404,detail="This company does not exist")
+
+    stmt = (select(Review).options(selectinload(Review.role))
             .join(Review.role)
             .where(Role.company_id == company_id))
 
@@ -27,7 +35,12 @@ def fetch_all_company_reviews(session:SessionDep,
 def read_reviews_for_role(session:SessionDep,role_id :int)-> Sequence[Review]:
     """Reads and reproduces all the reviews about a specfic role"""
 
-    stmt =(select(Review)
+    role = session.get(Role,role_id)
+    
+    if role is None:
+        raise HTTPException(status_code=404,detail="This role does not exist")
+    
+    stmt =(select(Review).options(selectinload(Review.role))
             .where(Review.role_id == role_id ))
 
     selected_reviews = session.scalars(stmt).all()

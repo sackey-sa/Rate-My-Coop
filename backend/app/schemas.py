@@ -22,6 +22,7 @@ class ReviewOut(BaseModel):
     """ Class orchestrates which parts of the review model are accesible from API using Pydantic"""
     model_config = ConfigDict(from_attributes=True)
     review_id : int
+    role : RoleOut
     star_rating : float
     term : str
     review_body : str
@@ -56,7 +57,7 @@ class ReviewIn(BaseModel):
     """ Class orchestrates which part of the role model should be sent in from the end user """
     star_rating :float =  Field(ge= 1 ,le= 5,multiple_of= 0.5)
     term: Term
-    review_body : str = Field(max_length= 1500 )
+    review_body : str = Field(max_length= 1500)
     role_id : int
     user_id : int
     anonymous_flag :bool = True
