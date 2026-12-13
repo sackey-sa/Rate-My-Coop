@@ -1,10 +1,10 @@
 """ File responsible for managing review specific HTTPRequest """
-from typing import Sequence
-from fastapi import APIRouter,HTTPException
+from typing import Sequence,Annotated
+from fastapi import APIRouter,HTTPException,Query
 from app.models import Role,User,Review
 from app.database import  SessionDep
 from app.schemas import ReviewOut,ReviewIn
-from app.services.reviews import read_reviews_for_role,fetch_all_company_reviews
+from app.services.reviews import read_reviews_for_role,fetch_all_company_reviews,most_recent_reviews
 
 router = APIRouter()
 
@@ -44,8 +44,18 @@ def create_review(session:SessionDep,review:ReviewIn)-> Review:
 def get_company_reviews(session:SessionDep,
                         company_id:int,
                         role_id : int | None = None) -> Sequence[Review]:
-    """ Service function to return all the company based reviews """
+    """ Router function to return all the company based reviews """
     try:
         return fetch_all_company_reviews(session=session,company_id=company_id,role_id=role_id)
     except HTTPException as exc :
         raise HTTPException(status_code=404,detail="This company does not exist") from exc
+
+
+@router.get("/reviews/recent",response_model=list[ReviewOut])
+def get_recent_reviews(session:SessionDep,limit:Annotated[int,Query(ge = 10)] = 10) -> Sequence[Review]:
+    """ Router function to return 10 or more most recent reviews"""
+    try:
+        return most_recent_reviews(session=session,limit=limit)
+    except HTTPException as exc :
+        raise HTTPException(status_code=404,detail= "Limit is invalid" ) from exc
+     

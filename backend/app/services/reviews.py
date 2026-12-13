@@ -36,12 +36,27 @@ def read_reviews_for_role(session:SessionDep,role_id :int)-> Sequence[Review]:
     """Reads and reproduces all the reviews about a specfic role"""
 
     role = session.get(Role,role_id)
-    
+
     if role is None:
         raise HTTPException(status_code=404,detail="This role does not exist")
-    
+
     stmt =(select(Review).options(selectinload(Review.role))
             .where(Review.role_id == role_id ))
+
+    selected_reviews = session.scalars(stmt).all()
+    return selected_reviews
+
+def most_recent_reviews(session:SessionDep,limit : int ) -> Sequence[Review]:
+    """ Retrieves most recent reviews, limited by query parameter"""
+
+    if limit <= 0 :
+        raise HTTPException(status_code= 404,detail="reviews cannot be set below 0")
+
+    stmt = (select(Review)
+            .options(selectinload(Review.role))
+            .order_by(Review.created_at.desc())
+            .limit(limit=limit)
+            )
 
     selected_reviews = session.scalars(stmt).all()
     return selected_reviews
