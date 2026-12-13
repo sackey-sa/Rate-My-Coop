@@ -20,7 +20,7 @@ def fetch_all_company_reviews(session:SessionDep,
     if company is None:
         raise HTTPException(status_code=404,detail="This company does not exist")
 
-    stmt = (select(Review).options(selectinload(Review.role))
+    stmt = (select(Review).options(selectinload(Review.role).selectinload(Role.company))
             .join(Review.role)
             .where(Role.company_id == company_id))
 
@@ -40,7 +40,7 @@ def read_reviews_for_role(session:SessionDep,role_id :int)-> Sequence[Review]:
     if role is None:
         raise HTTPException(status_code=404,detail="This role does not exist")
 
-    stmt =(select(Review).options(selectinload(Review.role))
+    stmt =(select(Review).options(selectinload(Review.role).selectinload(Role.company))
             .where(Review.role_id == role_id ))
 
     selected_reviews = session.scalars(stmt).all()
@@ -53,7 +53,7 @@ def most_recent_reviews(session:SessionDep,limit : int ) -> Sequence[Review]:
         raise HTTPException(status_code= 404,detail="reviews cannot be set below 0")
 
     stmt = (select(Review)
-            .options(selectinload(Review.role))
+            .options(selectinload(Review.role).selectinload(Role.company))
             .order_by(Review.created_at.desc())
             .limit(limit=limit)
             )

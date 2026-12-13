@@ -17,6 +17,7 @@ class RoleOut(BaseModel):
     role_id: int
     title: str
     category : RoleCategory
+    company:CompanyOut
 
 class ReviewOut(BaseModel):
     """ Class orchestrates which parts of the review model are accesible from API using Pydantic"""

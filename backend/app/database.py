@@ -42,4 +42,3 @@ def health_check(response:Response)-> Any:
     except SQLAlchemyError:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {"status" : "unavailable","database" : "disconnected"}
-        
