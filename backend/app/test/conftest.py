@@ -1,4 +1,5 @@
 """Set up file for testing through pytest and FASTAPI"""
+from typing import Any
 from collections.abc import Generator
 import os
 import pytest
@@ -38,7 +39,6 @@ def get_test_session() -> Generator[Session]:
 
 ## Client Fixture
 
-
 @pytest.fixture
 def client() -> Generator[TestClient]:
     """ Client setup for FASTAPI testing schematic"""
@@ -47,3 +47,16 @@ def client() -> Generator[TestClient]:
     yield TestClient(app=app)
     del app.dependency_overrides[get_session]
     Base.metadata.drop_all(test_engine)
+
+@pytest.fixture
+def companies(client:TestClient) -> dict[str,list[Any]]:
+    """ Reusable fixture to create multiple companies for role and review testing"""
+    company_names = ["Moderna","Lutron","Boston Children","Microsoft","Samsung"]
+    created_companies = []
+
+    for name in company_names:
+        response = client.post("/companies",json={"name":name})
+        assert response.status_code == 200
+        created_companies.append(response.json())
+
+    return {"companies":created_companies}

@@ -24,8 +24,8 @@ def test_created_company_is_listed(client:TestClient) -> None:
     companies = [company["name"] for company in response.json()]
     assert companies == ["Bowl & Basket"]
 
-    
-## Edge Cases,multiple companies, same names, case sensitivity etc 
+
+## Edge Cases,multiple companies, same names, case sensitivity etc
 
 def test_case_sensitive_creation(client : TestClient) -> None:
     """ Confirm 409 for duplicate names and case-insensitive matches"""
@@ -39,10 +39,10 @@ def test_case_sensitive_creation(client : TestClient) -> None:
     assert third_response.status_code == 409
 
     fourth_response = client.post("/companies",json={"name":"cISCO"})
-    assert fourth_response.status_code == 409 
+    assert fourth_response.status_code == 409
 
 def test_invalid_name_type(client:TestClient) -> None:
     """ Confirm that the create companies endpoint validation matches"""
-    
+
     initial_response = client.post("/companies",json={"name": 444})
     assert initial_response.status_code == 422
